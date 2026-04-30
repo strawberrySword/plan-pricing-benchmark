@@ -1,0 +1,12 @@
+-- cell_5_single_input0_zip90638_age0
+-- params: (90638, 2026)
+-- SQL:
+SELECT plan_id, age_0 AS premium
+FROM plan_pricing_col_per_age
+WHERE zip_code = %s AND plan_year = %s
+-- plan:
+Index Scan using plan_pricing_col_per_age_zip_year_idx on plan_pricing_col_per_age  (cost=0.43..162.77 rows=144 width=23) (actual time=0.010..0.155 rows=137 loops=1)
+  Index Cond: ((zip_code = 90638) AND (plan_year = 2026))
+  Buffers: shared hit=141
+Planning Time: 0.018 ms
+Execution Time: 0.160 ms

@@ -1,0 +1,83 @@
+-- cell_5_batch_census8_many-zips-age-cluster
+-- params: ([90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205], [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35], 2026)
+-- SQL:
+SELECT p.zip_code, q.age, p.plan_id,
+       CASE q.age
+    WHEN 0 THEN p.age_0
+    WHEN 1 THEN p.age_1
+    WHEN 2 THEN p.age_2
+    WHEN 3 THEN p.age_3
+    WHEN 4 THEN p.age_4
+    WHEN 5 THEN p.age_5
+    WHEN 6 THEN p.age_6
+    WHEN 7 THEN p.age_7
+    WHEN 8 THEN p.age_8
+    WHEN 9 THEN p.age_9
+    WHEN 10 THEN p.age_10
+    WHEN 11 THEN p.age_11
+    WHEN 12 THEN p.age_12
+    WHEN 13 THEN p.age_13
+    WHEN 14 THEN p.age_14
+    WHEN 15 THEN p.age_15
+    WHEN 16 THEN p.age_16
+    WHEN 17 THEN p.age_17
+    WHEN 18 THEN p.age_18
+    WHEN 19 THEN p.age_19
+    WHEN 20 THEN p.age_20
+    WHEN 21 THEN p.age_21
+    WHEN 22 THEN p.age_22
+    WHEN 23 THEN p.age_23
+    WHEN 24 THEN p.age_24
+    WHEN 25 THEN p.age_25
+    WHEN 26 THEN p.age_26
+    WHEN 27 THEN p.age_27
+    WHEN 28 THEN p.age_28
+    WHEN 29 THEN p.age_29
+    WHEN 30 THEN p.age_30
+    WHEN 31 THEN p.age_31
+    WHEN 32 THEN p.age_32
+    WHEN 33 THEN p.age_33
+    WHEN 34 THEN p.age_34
+    WHEN 35 THEN p.age_35
+    WHEN 36 THEN p.age_36
+    WHEN 37 THEN p.age_37
+    WHEN 38 THEN p.age_38
+    WHEN 39 THEN p.age_39
+    WHEN 40 THEN p.age_40
+    WHEN 41 THEN p.age_41
+    WHEN 42 THEN p.age_42
+    WHEN 43 THEN p.age_43
+    WHEN 44 THEN p.age_44
+    WHEN 45 THEN p.age_45
+    WHEN 46 THEN p.age_46
+    WHEN 47 THEN p.age_47
+    WHEN 48 THEN p.age_48
+    WHEN 49 THEN p.age_49
+    WHEN 50 THEN p.age_50
+    WHEN 51 THEN p.age_51
+    WHEN 52 THEN p.age_52
+    WHEN 53 THEN p.age_53
+    WHEN 54 THEN p.age_54
+    WHEN 55 THEN p.age_55
+    WHEN 56 THEN p.age_56
+    WHEN 57 THEN p.age_57
+    WHEN 58 THEN p.age_58
+    WHEN 59 THEN p.age_59
+    WHEN 60 THEN p.age_60
+    WHEN 61 THEN p.age_61
+    WHEN 62 THEN p.age_62
+    WHEN 63 THEN p.age_63
+    WHEN 64 THEN p.age_64
+  END AS premium
+FROM unnest(%s::int[], %s::int[]) AS q(zip, age)
+JOIN plan_pricing_col_per_age p
+  ON p.zip_code = q.zip AND p.plan_year = %s
+-- plan:
+Nested Loop  (cost=0.43..9417.98 rows=7301 width=55) (actual time=0.016..2.892 rows=3914 loops=1)
+  Buffers: shared hit=4068
+  ->  Function Scan on q  (cost=0.01..0.51 rows=50 width=8) (actual time=0.004..0.009 rows=50 loops=1)
+  ->  Index Scan using plan_pricing_col_per_age_zip_year_idx on plan_pricing_col_per_age p  (cost=0.43..163.16 rows=146 width=524) (actual time=0.002..0.031 rows=78 loops=50)
+        Index Cond: ((zip_code = q.zip) AND (plan_year = 2026))
+        Buffers: shared hit=4068
+Planning Time: 0.092 ms
+Execution Time: 2.985 ms

@@ -1,0 +1,79 @@
+-- cell_5_single_input0_zip90638_age0
+-- params: (0, 90638, 2026)
+-- SQL:
+SELECT plan_id,
+       CASE %s
+    WHEN 0 THEN plan_pricing_col_per_age.age_0
+    WHEN 1 THEN plan_pricing_col_per_age.age_1
+    WHEN 2 THEN plan_pricing_col_per_age.age_2
+    WHEN 3 THEN plan_pricing_col_per_age.age_3
+    WHEN 4 THEN plan_pricing_col_per_age.age_4
+    WHEN 5 THEN plan_pricing_col_per_age.age_5
+    WHEN 6 THEN plan_pricing_col_per_age.age_6
+    WHEN 7 THEN plan_pricing_col_per_age.age_7
+    WHEN 8 THEN plan_pricing_col_per_age.age_8
+    WHEN 9 THEN plan_pricing_col_per_age.age_9
+    WHEN 10 THEN plan_pricing_col_per_age.age_10
+    WHEN 11 THEN plan_pricing_col_per_age.age_11
+    WHEN 12 THEN plan_pricing_col_per_age.age_12
+    WHEN 13 THEN plan_pricing_col_per_age.age_13
+    WHEN 14 THEN plan_pricing_col_per_age.age_14
+    WHEN 15 THEN plan_pricing_col_per_age.age_15
+    WHEN 16 THEN plan_pricing_col_per_age.age_16
+    WHEN 17 THEN plan_pricing_col_per_age.age_17
+    WHEN 18 THEN plan_pricing_col_per_age.age_18
+    WHEN 19 THEN plan_pricing_col_per_age.age_19
+    WHEN 20 THEN plan_pricing_col_per_age.age_20
+    WHEN 21 THEN plan_pricing_col_per_age.age_21
+    WHEN 22 THEN plan_pricing_col_per_age.age_22
+    WHEN 23 THEN plan_pricing_col_per_age.age_23
+    WHEN 24 THEN plan_pricing_col_per_age.age_24
+    WHEN 25 THEN plan_pricing_col_per_age.age_25
+    WHEN 26 THEN plan_pricing_col_per_age.age_26
+    WHEN 27 THEN plan_pricing_col_per_age.age_27
+    WHEN 28 THEN plan_pricing_col_per_age.age_28
+    WHEN 29 THEN plan_pricing_col_per_age.age_29
+    WHEN 30 THEN plan_pricing_col_per_age.age_30
+    WHEN 31 THEN plan_pricing_col_per_age.age_31
+    WHEN 32 THEN plan_pricing_col_per_age.age_32
+    WHEN 33 THEN plan_pricing_col_per_age.age_33
+    WHEN 34 THEN plan_pricing_col_per_age.age_34
+    WHEN 35 THEN plan_pricing_col_per_age.age_35
+    WHEN 36 THEN plan_pricing_col_per_age.age_36
+    WHEN 37 THEN plan_pricing_col_per_age.age_37
+    WHEN 38 THEN plan_pricing_col_per_age.age_38
+    WHEN 39 THEN plan_pricing_col_per_age.age_39
+    WHEN 40 THEN plan_pricing_col_per_age.age_40
+    WHEN 41 THEN plan_pricing_col_per_age.age_41
+    WHEN 42 THEN plan_pricing_col_per_age.age_42
+    WHEN 43 THEN plan_pricing_col_per_age.age_43
+    WHEN 44 THEN plan_pricing_col_per_age.age_44
+    WHEN 45 THEN plan_pricing_col_per_age.age_45
+    WHEN 46 THEN plan_pricing_col_per_age.age_46
+    WHEN 47 THEN plan_pricing_col_per_age.age_47
+    WHEN 48 THEN plan_pricing_col_per_age.age_48
+    WHEN 49 THEN plan_pricing_col_per_age.age_49
+    WHEN 50 THEN plan_pricing_col_per_age.age_50
+    WHEN 51 THEN plan_pricing_col_per_age.age_51
+    WHEN 52 THEN plan_pricing_col_per_age.age_52
+    WHEN 53 THEN plan_pricing_col_per_age.age_53
+    WHEN 54 THEN plan_pricing_col_per_age.age_54
+    WHEN 55 THEN plan_pricing_col_per_age.age_55
+    WHEN 56 THEN plan_pricing_col_per_age.age_56
+    WHEN 57 THEN plan_pricing_col_per_age.age_57
+    WHEN 58 THEN plan_pricing_col_per_age.age_58
+    WHEN 59 THEN plan_pricing_col_per_age.age_59
+    WHEN 60 THEN plan_pricing_col_per_age.age_60
+    WHEN 61 THEN plan_pricing_col_per_age.age_61
+    WHEN 62 THEN plan_pricing_col_per_age.age_62
+    WHEN 63 THEN plan_pricing_col_per_age.age_63
+    WHEN 64 THEN plan_pricing_col_per_age.age_64
+  END AS premium
+FROM plan_pricing_col_per_age
+WHERE zip_code = %s AND plan_year = %s
+-- plan:
+Index Scan using plan_pricing_col_per_age_zip_year_idx on plan_pricing_col_per_age  (cost=0.43..162.77 rows=144 width=23) (actual time=0.009..0.122 rows=137 loops=1)
+  Index Cond: ((zip_code = 90638) AND (plan_year = 2026))
+  Buffers: shared hit=141
+Planning Time: 0.027 ms
+Execution Time: 0.128 ms

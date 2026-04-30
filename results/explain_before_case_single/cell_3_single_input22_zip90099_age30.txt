@@ -1,0 +1,12 @@
+-- cell_3_single_input22_zip90099_age30
+-- params: (90099, 2026, 30)
+-- SQL:
+SELECT plan_id, base_premium FROM plan_pricing_row_per_age
+WHERE zip_code = %s AND plan_year = %s AND age = %s
+-- plan:
+Index Only Scan using plan_pricing_row_per_age_pkey on plan_pricing_row_per_age  (cost=0.57..6.87 rows=182 width=23) (actual time=0.010..0.018 rows=15 loops=1)
+  Index Cond: ((zip_code = 90099) AND (plan_year = 2026) AND (age = 30))
+  Heap Fetches: 0
+  Buffers: shared hit=12
+Planning Time: 0.015 ms
+Execution Time: 0.021 ms

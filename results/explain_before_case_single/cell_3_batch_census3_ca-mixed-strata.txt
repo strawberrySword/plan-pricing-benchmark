@@ -1,0 +1,17 @@
+-- cell_3_batch_census3_ca-mixed-strata
+-- params: ([90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631], [22, 22, 23, 24, 25, 26, 27, 28, 28, 29, 30, 31, 32, 33, 34, 34, 35, 36, 37, 38, 39, 40, 40, 41, 42, 43, 44, 45, 46, 46, 47, 48, 49, 50, 51, 52, 52, 53, 54, 55, 56, 57, 58, 58, 59, 60, 61, 62, 63, 64], 2026)
+-- SQL:
+SELECT p.zip_code, p.age, p.plan_id, p.base_premium
+FROM unnest(%s::int[], %s::int[]) AS q(zip, age)
+JOIN plan_pricing_row_per_age p ON p.zip_code = q.zip AND p.age = q.age
+WHERE p.plan_year = %s
+-- plan:
+Nested Loop  (cost=0.58..447.75 rows=9512 width=31) (actual time=0.020..0.646 rows=3718 loops=1)
+  Buffers: shared hit=844
+  ->  Function Scan on q  (cost=0.01..0.51 rows=50 width=8) (actual time=0.005..0.009 rows=50 loops=1)
+  ->  Index Only Scan using plan_pricing_row_per_age_pkey on plan_pricing_row_per_age p  (cost=0.57..7.05 rows=190 width=31) (actual time=0.004..0.009 rows=74 loops=50)
+        Index Cond: ((zip_code = q.zip) AND (plan_year = 2026) AND (age = q.age))
+        Heap Fetches: 0
+        Buffers: shared hit=844
+Planning Time: 0.087 ms
+Execution Time: 0.741 ms

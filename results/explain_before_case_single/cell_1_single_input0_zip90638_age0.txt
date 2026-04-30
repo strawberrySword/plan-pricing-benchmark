@@ -1,0 +1,50 @@
+-- cell_1_single_input0_zip90638_age0
+-- params: (0, 2026, 90638)
+-- SQL:
+SELECT pl.id AS plan_id, pr.age_21 * ac.factor AS premium
+FROM cdc_plans pl
+JOIN cdc_pricings pr ON pl.id = pr.plan_id AND pl.year = pr.year
+JOIN cdc_zip_counties zc ON pr.rating_area_id = zc.rating_area_id AND pr.year = zc.year
+JOIN cdc_service_area_zip_counties sa
+  ON pl.service_area_id = sa.service_area_id
+ AND zc.county_id = sa.county_id
+ AND zc.zip_code_id = sa.zip_code_id
+ AND pl.year = sa.year
+JOIN age_curve ac ON ac.state = pl.state AND ac.age = %s
+WHERE pl.year = %s AND zc.zip_code_id = %s
+  AND pl.is_active = true AND pl.actively_marketed = true AND length(pl.id) = 14
+-- plan:
+Nested Loop  (cost=14.84..275.54 rows=1 width=47) (actual time=0.333..7.555 rows=137 loops=1)
+  Buffers: shared hit=3861
+  ->  Nested Loop  (cost=14.56..274.31 rows=1 width=24) (actual time=0.325..7.408 rows=137 loops=1)
+        Join Filter: (zc.county_id = sa.county_id)
+        Rows Removed by Join Filter: 68
+        Buffers: shared hit=3450
+        ->  Nested Loop  (cost=14.27..269.51 rows=3 width=41) (actual time=0.315..1.662 rows=1080 loops=1)
+              Buffers: shared hit=587
+              ->  Hash Join  (cost=13.98..260.81 rows=1 width=30) (actual time=0.308..1.161 rows=137 loops=1)
+                    Hash Cond: (pl.service_area_id = sa.service_area_id)
+                    Buffers: shared hit=104
+                    ->  Seq Scan on cdc_plans pl  (cost=0.00..246.07 rows=46 width=39) (actual time=0.005..0.762 rows=9147 loops=1)
+                          Filter: (is_active AND actively_marketed AND (year = 2026) AND (length(id) = 14))
+                          Buffers: shared hit=86
+                    ->  Hash  (cost=13.84..13.84 rows=11 width=29) (actual time=0.027..0.027 rows=15 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=18
+                          ->  Index Scan using cdc_service_area_zip_year_idx on cdc_service_area_zip_counties sa  (cost=0.42..13.84 rows=11 width=29) (actual time=0.007..0.025 rows=15 loops=1)
+                                Index Cond: ((zip_code_id = 90638) AND (year = 2026))
+                                Buffers: shared hit=18
+              ->  Index Scan using cdc_pricings_plan_id_year_idx on cdc_pricings pr  (cost=0.29..8.63 rows=7 width=30) (actual time=0.002..0.003 rows=8 loops=137)
+                    Index Cond: ((plan_id = pl.id) AND (year = 2026))
+                    Buffers: shared hit=483
+        ->  Index Only Scan using cdc_zip_counties_pkey on cdc_zip_counties zc  (cost=0.29..1.59 rows=1 width=17) (actual time=0.005..0.005 rows=0 loops=1080)
+              Index Cond: ((rating_area_id = pr.rating_area_id) AND (year = 2026) AND (zip_code_id = 90638))
+              Heap Fetches: 205
+              Buffers: shared hit=2863
+  ->  Index Scan using age_curve_pkey on age_curve ac  (cost=0.28..1.18 rows=1 width=9) (actual time=0.001..0.001 rows=1 loops=137)
+        Index Cond: ((state = pl.state) AND (age = 0))
+        Buffers: shared hit=411
+Planning:
+  Buffers: shared hit=34
+Planning Time: 0.822 ms
+Execution Time: 7.577 ms

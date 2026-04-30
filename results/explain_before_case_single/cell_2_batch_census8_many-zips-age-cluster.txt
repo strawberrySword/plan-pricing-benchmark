@@ -1,0 +1,25 @@
+-- cell_2_batch_census8_many-zips-age-cluster
+-- params: ([90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205], [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35], 2026)
+-- SQL:
+SELECT p.zip_code, q.age, p.plan_id, p.base_premium * ac.factor
+FROM unnest(%s::int[], %s::int[]) AS q(zip, age)
+JOIN sf_plan_pricing_zip p ON p.zip_code = q.zip AND p.plan_year = %s
+JOIN age_curve ac ON ac.state = p.state_code AND ac.age = q.age
+-- plan:
+Hash Join  (cost=101.31..7729.19 rows=7238 width=55) (actual time=0.399..2.442 rows=3914 loops=1)
+  Hash Cond: ((p.state_code = ac.state) AND (q.age = ac.age))
+  Buffers: shared hit=4086
+  ->  Nested Loop  (cost=0.43..7572.20 rows=7238 width=32) (actual time=0.023..1.475 rows=3914 loops=1)
+        Buffers: shared hit=4068
+        ->  Function Scan on q  (cost=0.01..0.51 rows=50 width=8) (actual time=0.006..0.011 rows=50 loops=1)
+        ->  Index Scan using sf_plan_pricing_zip_zipcode_idx on sf_plan_pricing_zip p  (cost=0.43..149.98 rows=145 width=28) (actual time=0.001..0.025 rows=78 loops=50)
+              Index Cond: (zip_code = q.zip)
+              Filter: (plan_year = 2026)
+              Buffers: shared hit=4068
+  ->  Hash  (cost=51.15..51.15 rows=3315 width=13) (actual time=0.372..0.372 rows=3315 loops=1)
+        Buckets: 4096  Batches: 1  Memory Usage: 183kB
+        Buffers: shared hit=18
+        ->  Seq Scan on age_curve ac  (cost=0.00..51.15 rows=3315 width=13) (actual time=0.004..0.162 rows=3315 loops=1)
+              Buffers: shared hit=18
+Planning Time: 0.197 ms
+Execution Time: 2.535 ms

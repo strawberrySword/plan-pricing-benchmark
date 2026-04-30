@@ -1,0 +1,24 @@
+-- cell_2_single_input0_zip90638_age0
+-- params: (0, 90638, 2026)
+-- SQL:
+SELECT p.plan_id, p.base_premium * ac.factor AS premium
+FROM sf_plan_pricing_zip p
+JOIN age_curve ac ON ac.state = p.state_code AND ac.age = %s
+WHERE p.zip_code = %s AND p.plan_year = %s
+-- plan:
+Nested Loop  (cost=0.72..191.33 rows=142 width=47) (actual time=0.014..0.230 rows=137 loops=1)
+  Buffers: shared hit=144
+  ->  Index Scan using sf_plan_pricing_zip_zipcode_idx on sf_plan_pricing_zip p  (cost=0.43..160.38 rows=142 width=24) (actual time=0.009..0.196 rows=137 loops=1)
+        Index Cond: (zip_code = 90638)
+        Filter: (plan_year = 2026)
+        Buffers: shared hit=141
+  ->  Memoize  (cost=0.29..0.60 rows=1 width=9) (actual time=0.000..0.000 rows=1 loops=137)
+        Cache Key: p.state_code
+        Cache Mode: logical
+        Hits: 136  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+        Buffers: shared hit=3
+        ->  Index Scan using age_curve_pkey on age_curve ac  (cost=0.28..0.59 rows=1 width=9) (actual time=0.003..0.003 rows=1 loops=1)
+              Index Cond: ((state = p.state_code) AND (age = 0))
+              Buffers: shared hit=3
+Planning Time: 0.115 ms
+Execution Time: 0.242 ms

@@ -1,0 +1,16 @@
+-- cell_3_batch_census8_many-zips-age-cluster
+-- params: ([90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205], [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35], 2026)
+-- SQL:
+SELECT p.zip_code, p.age, p.plan_id, p.base_premium
+FROM unnest(%s::int[], %s::int[]) AS q(zip, age)
+JOIN plan_pricing_row_per_age p ON p.zip_code = q.zip AND p.age = q.age
+WHERE p.plan_year = %s
+-- plan:
+Nested Loop  (cost=0.58..25586.68 rows=9592 width=31) (actual time=0.023..8.349 rows=3914 loops=1)
+  Buffers: shared hit=6728
+  ->  Function Scan on q  (cost=0.01..0.51 rows=50 width=8) (actual time=0.005..0.013 rows=50 loops=1)
+  ->  Index Scan using plan_pricing_row_per_age_pkey on plan_pricing_row_per_age p  (cost=0.57..509.80 rows=192 width=31) (actual time=0.005..0.161 rows=78 loops=50)
+        Index Cond: ((zip_code = q.zip) AND (plan_year = 2026) AND (age = q.age))
+        Buffers: shared hit=6728
+Planning Time: 0.065 ms
+Execution Time: 8.437 ms

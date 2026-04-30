@@ -1,0 +1,49 @@
+-- cell_1_batch_census8_many-zips-age-cluster
+-- params: ([90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205, 90085, 90099, 90311, 90671, 91382, 90638, 91759, 90623, 90630, 90631, 92301, 92368, 92070, 90140, 90205], [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 30, 31, 32, 33, 34, 35], 2026, 2026, 2026, 2026)
+-- SQL:
+SELECT q.zip, q.age, pl.id, pr.age_21 * ac.factor
+FROM unnest(%s::int[], %s::int[]) AS q(zip, age)
+JOIN cdc_zip_counties zc ON zc.zip_code_id = q.zip AND zc.year = %s
+JOIN cdc_service_area_zip_counties sa
+  ON sa.zip_code_id = q.zip AND sa.county_id = zc.county_id AND sa.year = %s
+JOIN cdc_plans pl ON pl.service_area_id = sa.service_area_id AND pl.year = %s
+  AND pl.is_active = true AND pl.actively_marketed = true AND length(pl.id) = 14
+JOIN cdc_pricings pr ON pr.plan_id = pl.id AND pr.year = %s AND pr.rating_area_id = zc.rating_area_id
+JOIN age_curve ac ON ac.state = pl.state AND ac.age = q.age
+-- plan:
+Nested Loop  (cost=643.03..1217.91 rows=1 width=55) (actual time=0.480..44.085 rows=3914 loops=1)
+  Buffers: shared hit=88091
+  ->  Nested Loop  (cost=642.75..1216.72 rows=1 width=32) (actual time=0.475..40.671 rows=3914 loops=1)
+        Join Filter: (zc.zip_code_id = q.zip)
+        Buffers: shared hit=76349
+        ->  Nested Loop  (cost=642.46..1158.64 rows=170 width=45) (actual time=0.469..11.425 rows=29034 loops=1)
+              Buffers: shared hit=14366
+              ->  Hash Join  (cost=642.17..888.95 rows=31 width=34) (actual time=0.463..1.654 rows=3914 loops=1)
+                    Hash Cond: (pl.service_area_id = sa.service_area_id)
+                    Buffers: shared hit=664
+                    ->  Seq Scan on cdc_plans pl  (cost=0.00..246.07 rows=46 width=35) (actual time=0.007..0.799 rows=9147 loops=1)
+                          Filter: (is_active AND actively_marketed AND (year = 2026) AND (length(id) = 14))
+                          Buffers: shared hit=86
+                    ->  Hash  (cost=635.37..635.37 rows=544 width=33) (actual time=0.178..0.180 rows=436 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 37kB
+                          Buffers: shared hit=578
+                          ->  Nested Loop  (cost=0.43..635.37 rows=544 width=33) (actual time=0.009..0.149 rows=436 loops=1)
+                                Buffers: shared hit=578
+                                ->  Function Scan on q  (cost=0.01..0.51 rows=50 width=8) (actual time=0.004..0.006 rows=50 loops=1)
+                                ->  Index Scan using cdc_service_area_zip_year_idx on cdc_service_area_zip_counties sa  (cost=0.42..12.59 rows=11 width=25) (actual time=0.001..0.002 rows=9 loops=50)
+                                      Index Cond: ((zip_code_id = q.zip) AND (year = 2026))
+                                      Buffers: shared hit=578
+              ->  Index Scan using cdc_pricings_plan_id_year_idx on cdc_pricings pr  (cost=0.29..8.63 rows=7 width=26) (actual time=0.001..0.002 rows=7 loops=3914)
+                    Index Cond: ((plan_id = pl.id) AND (year = 2026))
+                    Buffers: shared hit=13702
+        ->  Index Only Scan using cdc_zip_counties_pkey on cdc_zip_counties zc  (cost=0.29..0.33 rows=1 width=13) (actual time=0.001..0.001 rows=0 loops=29034)
+              Index Cond: ((rating_area_id = pr.rating_area_id) AND (year = 2026) AND (county_id = sa.county_id) AND (zip_code_id = sa.zip_code_id))
+              Heap Fetches: 3914
+              Buffers: shared hit=61983
+  ->  Index Scan using age_curve_pkey on age_curve ac  (cost=0.28..1.18 rows=1 width=13) (actual time=0.001..0.001 rows=1 loops=3914)
+        Index Cond: ((state = pl.state) AND (age = q.age))
+        Buffers: shared hit=11742
+Planning:
+  Buffers: shared hit=44
+Planning Time: 1.628 ms
+Execution Time: 44.195 ms
